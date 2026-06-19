@@ -1,0 +1,27 @@
+{
+  "domain": "radoneye",
+  "name": "RadonEye",
+  "version": "0.1.0",
+  "codeowners": ["@dallanwagz"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/dallanwagz/untether",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/dallanwagz/untether/issues",
+  "requirements": ["bleak-retry-connector>=3.5.0"],
+  "quality_scale": "bronze",
+  "bluetooth": [
+    { "local_name": "FR:RU*" },
+    { "local_name": "FR:RE*" },
+    { "local_name": "FR:GI*" },
+    { "local_name": "FR:H*" },
+    { "local_name": "FR:R2*" },
+    { "local_name": "FR:RD*" },
+    { "local_name": "FR:GL*" },
+    { "local_name": "FR:GJ*" },
+    { "local_name": "FR:I*" },
+    { "local_name": "FR:J*" },
+    { "local_name": "FR:KA*" }
+  ]
+}

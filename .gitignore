@@ -1,0 +1,14 @@
+# Reverse-engineering artifacts — large and/or vendor copyright; keep local only
+apk/
+jadx-out/
+*.apk
+*.xapk
+
+# Validation output (generated on the coworker's hardware)
+tools/captures.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/

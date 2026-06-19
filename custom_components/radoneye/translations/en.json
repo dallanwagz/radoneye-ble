@@ -1,0 +1,30 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Choose a RadonEye device to set up.",
+        "data": {
+          "address": "Device"
+        }
+      },
+      "confirm": {
+        "description": "Do you want to set up {name}?"
+      }
+    },
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
+      "no_devices_found": "[%key:common::config_flow::abort::no_devices_found%]",
+      "not_supported": "This device is not a supported RadonEye."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "radon": { "name": "Radon" },
+      "radon_1day": { "name": "Radon 1-day average" },
+      "radon_1month": { "name": "Radon 1-month average" },
+      "radon_peak": { "name": "Radon peak" },
+      "uptime": { "name": "Measurement uptime" }
+    }
+  }
+}

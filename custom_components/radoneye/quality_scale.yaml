@@ -1,0 +1,36 @@
+# RadonEye — Integration Quality Scale checklist. Target: Bronze.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: Integration registers no custom service actions.
+  appropriate-polling: done
+  brands:
+    status: todo
+    comment: Open the home-assistant/brands PR for the `radoneye` domain on Core submission.
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: No custom actions to document.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup:
+    status: exempt
+    comment: Polling integration; entities derive state from the coordinator.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver / Gold / Platinum — aspirational, not yet claimed.
+  entity-unavailable: todo
+  log-when-unavailable: todo
+  reconfiguration-flow: todo
+  parallel-updates: todo
+  strict-typing: todo
