@@ -8,7 +8,11 @@ from datetime import timedelta
 
 from bleak import BleakClient
 from bleak.backends.device import BLEDevice
-from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
+from bleak_retry_connector import (
+    BleakClientWithServiceCache,
+    close_stale_connections_by_address,
+    establish_connection,
+)
 
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
@@ -41,13 +45,35 @@ class RadonEyeCoordinator(DataUpdateCoordinator[proto.RadonReading]):
         )
         self.address = address
         self.device_name = name
+        # Initial guess from the advertised name; re-resolved from the GATT table
+        # after connecting (the name can be stripped by some Bluetooth proxies).
         self._legacy = proto.is_legacy(name)
-        self._notify_uuid = (
-            proto.UUID_NOTIFY_OLD if self._legacy else proto.UUID_NOTIFY_NEW
-        )
-        self._write_uuid = (
-            proto.UUID_WRITE_OLD if self._legacy else proto.UUID_WRITE_NEW
-        )
+        self._apply_generation(self._legacy)
+
+    def _apply_generation(self, legacy: bool) -> None:
+        self._legacy = legacy
+        self._notify_uuid = proto.UUID_NOTIFY_OLD if legacy else proto.UUID_NOTIFY_NEW
+        self._write_uuid = proto.UUID_WRITE_OLD if legacy else proto.UUID_WRITE_NEW
+
+    def _resolve_generation(self, client: BleakClient) -> None:
+        """Authoritatively pick the generation from the connected GATT table.
+
+        Robust against proxies that drop the advertised name: the device's own
+        service UUIDs cannot be stripped. Falls back to the name-based guess if
+        neither known service is present (shouldn't happen on a real RD200).
+        """
+        services = client.services
+        if services.get_service(proto.UUID_SERVICE_NEW) is not None:
+            self._apply_generation(False)
+        elif services.get_service(proto.UUID_SERVICE_OLD) is not None:
+            self._apply_generation(True)
+        else:
+            _LOGGER.debug(
+                "%s: neither RadonEye service found; keeping name-based guess "
+                "(legacy=%s)",
+                self.address,
+                self._legacy,
+            )
 
     def _ble_device(self) -> BLEDevice:
         device = bluetooth.async_ble_device_from_address(
@@ -59,10 +85,14 @@ class RadonEyeCoordinator(DataUpdateCoordinator[proto.RadonReading]):
 
     async def _async_update_data(self) -> proto.RadonReading:
         device = self._ble_device()
+        # Free any wedged connection slot left by a prior poll / the vendor app
+        # before we try to grab the device's single central slot.
+        await close_stale_connections_by_address(self.address)
         client = await establish_connection(
             BleakClientWithServiceCache, device, self.address
         )
         try:
+            self._resolve_generation(client)
             return await self._poll(client)
         finally:
             await client.disconnect()
@@ -71,8 +101,10 @@ class RadonEyeCoordinator(DataUpdateCoordinator[proto.RadonReading]):
         reading = proto.RadonReading()
 
         # 0x50 — current / day / month radon (the core values, both generations).
+        # legacy=None lets the parser self-correct by frame length (12 bytes ⇒
+        # new uint16, longer ⇒ legacy float) regardless of how we picked UUIDs.
         meas = await self._exchange(client, proto.CMD_MEAS_QUERY)
-        reading = reading.merge(proto.parse_meas(meas, legacy=self._legacy))
+        reading = reading.merge(proto.parse_meas(meas, legacy=None))
 
         # 0x51 — uptime + device/vib status.
         try:

@@ -11,7 +11,10 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfTime
+from homeassistant.const import (
+    CONCENTRATION_BECQUERELS_PER_CUBIC_METER,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -21,10 +24,6 @@ from . import protocol as proto
 from .const import DOMAIN
 from .coordinator import RadonEyeConfigEntry, RadonEyeCoordinator
 
-# pCi/L is the unit HA uses for radon; the device's canonical Bq/m³ is converted
-# in protocol.RadonReading. We surface pCi/L to match HA's RADON device class.
-PICOCURIES = "pCi/L"
-
 
 @dataclass(frozen=True, kw_only=True)
 class RadonEyeSensor(SensorEntityDescription):
@@ -33,38 +32,49 @@ class RadonEyeSensor(SensorEntityDescription):
     value_fn: Callable[[proto.RadonReading], float | int | None]
 
 
+def _round_bq(value: float | None) -> float | None:
+    return None if value is None else round(value, 2)
+
+
+# Radon is reported in the device's canonical Bq/m³ with the RADON device class,
+# so Home Assistant converts to pCi/L for users who prefer it (rather than us
+# hard-coding one unit). suggested_display_precision keeps Bq tidy.
 SENSORS: tuple[RadonEyeSensor, ...] = (
     RadonEyeSensor(
         key="radon",
         translation_key="radon",
         device_class=SensorDeviceClass.RADON,
-        native_unit_of_measurement=PICOCURIES,
+        native_unit_of_measurement=CONCENTRATION_BECQUERELS_PER_CUBIC_METER,
+        suggested_display_precision=0,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda r: r.radon_pci,
+        value_fn=lambda r: _round_bq(r.radon_bq),
     ),
     RadonEyeSensor(
         key="radon_1day",
         translation_key="radon_1day",
         device_class=SensorDeviceClass.RADON,
-        native_unit_of_measurement=PICOCURIES,
+        native_unit_of_measurement=CONCENTRATION_BECQUERELS_PER_CUBIC_METER,
+        suggested_display_precision=0,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda r: r.radon_day_pci,
+        value_fn=lambda r: _round_bq(r.radon_day_bq),
     ),
     RadonEyeSensor(
         key="radon_1month",
         translation_key="radon_1month",
         device_class=SensorDeviceClass.RADON,
-        native_unit_of_measurement=PICOCURIES,
+        native_unit_of_measurement=CONCENTRATION_BECQUERELS_PER_CUBIC_METER,
+        suggested_display_precision=0,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda r: r.radon_month_pci,
+        value_fn=lambda r: _round_bq(r.radon_month_bq),
     ),
     RadonEyeSensor(
         key="radon_peak",
         translation_key="radon_peak",
         device_class=SensorDeviceClass.RADON,
-        native_unit_of_measurement=PICOCURIES,
+        native_unit_of_measurement=CONCENTRATION_BECQUERELS_PER_CUBIC_METER,
+        suggested_display_precision=0,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda r: r.radon_peak_pci,
+        value_fn=lambda r: _round_bq(r.radon_peak_bq),
     ),
     RadonEyeSensor(
         key="uptime",

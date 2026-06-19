@@ -14,9 +14,13 @@ radon detector, talking to it directly over Bluetooth LE. Built with the
 
 A device with these sensors, refreshed every 10 minutes over a single BLE poll:
 
-- **Radon** (current), **Radon 1-day average**, **Radon 1-month average** — in pCi/L
+- **Radon** (current), **Radon 1-day average**, **Radon 1-month average**
 - **Radon peak** (new-generation devices)
 - **Measurement uptime** (disabled by default)
+
+Radon is reported in the device's native **Bq/m³** with HA's `radon` device class, so Home
+Assistant converts to **pCi/L** automatically for users who prefer it — no hard-coded unit, no
+`/37` fudge factor.
 
 Works with both RD200 generations (legacy `FR:R2*` float-pCi devices and the 2020+ uint16-Bq
 devices) — the generation is auto-detected from the BLE advertisement.

@@ -68,8 +68,9 @@ async def find_device(name: str | None, address: str | None):
     return None
 
 
-async def exchange(client: BleakClient, notify_uuid: str, write_uuid: str,
-                   cmd: int, legacy: bool) -> bytes:
+async def exchange(
+    client: BleakClient, notify_uuid: str, write_uuid: str, cmd: int, legacy: bool
+) -> bytes:
     """Subscribe, write a command byte, return the first notification frame."""
     loop = asyncio.get_running_loop()
     fut: asyncio.Future[bytes] = loop.create_future()
@@ -110,7 +111,9 @@ async def main() -> None:
 
     dev = await find_device(args.name, args.address)
     if dev is None:
-        sys.exit("RadonEye not found. Is the vendor app / ESP32 still holding the slot?")
+        sys.exit(
+            "RadonEye not found. Is the vendor app / ESP32 still holding the slot?"
+        )
 
     legacy = proto.is_legacy(dev.name)
     gen = "LEGACY (float pCi)" if legacy else "NEW (uint16 Bq)"
